@@ -1,3 +1,4 @@
 pyodbc>=5.3.0
 pandas>=2.0
-reportlab>=4.0
+openpyxl>=3.1
+PySide6-Essentials>=6.8

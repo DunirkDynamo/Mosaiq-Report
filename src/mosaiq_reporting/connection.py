@@ -1,33 +1,39 @@
+"""Database connection utilities for MOSAIQ reporting tools."""
+
+from __future__ import annotations
+
 import pyodbc
 
-
-MOSAIQ_DB = {
-    'DRIVER': 'SQL Server',
-    'SERVER': 'OHICPRPTSQL01',
-    'DATABASE': 'MOSAIQ',
-    'Trusted_Connection': 'yes',
-}
+from mosaiq_reporting.config import MosaiqDatabaseConfig
 
 
 class MosaiqConnection:
-    def __init__(self):
-        self.cnxn = None
+    """Manages a pyodbc connection lifecycle for MOSAIQ SQL Server."""
 
-    def connect(self):
-        self.cnxn = pyodbc.connect(
-            'DRIVER={{{}}};SERVER={};DATABASE={};Trusted_Connection={}{}'.format(
-                MOSAIQ_DB['DRIVER'],
-                MOSAIQ_DB['SERVER'],
-                MOSAIQ_DB['DATABASE'],
-                MOSAIQ_DB['Trusted_Connection'],
-                ';UID={};PWD={}'.format(
-                    MOSAIQ_DB['USERNAME'],
-                    MOSAIQ_DB['PASSWORD']
-                ) if 'USERNAME' in MOSAIQ_DB else ''
-            )
-        )
+    def __init__(self, config: MosaiqDatabaseConfig | None = None) -> None:
+        """Initializes the connection manager.
 
-    def close(self):
+        Args:
+            config: Optional explicit database configuration.
+        """
+        self.config = config or MosaiqDatabaseConfig.from_env()
+        self.cnxn: pyodbc.Connection | None = None
+
+    def connect(self) -> pyodbc.Connection:
+        """Opens and returns a database connection."""
+        self.cnxn = pyodbc.connect(self.config.connection_string())
+        return self.cnxn
+
+    def close(self) -> None:
+        """Closes the active connection, if one is open."""
         if self.cnxn is not None:
             self.cnxn.close()
             self.cnxn = None
+
+    def __enter__(self) -> pyodbc.Connection:
+        """Opens the connection for context-managed use."""
+        return self.connect()
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        """Ensures connection cleanup when exiting context blocks."""
+        self.close()

@@ -1,0 +1,19 @@
+site_name: MOSAIQ Reporting
+site_description: Documentation for MOSAIQ reporting CLI/GUI and package APIs
+repo_url: https://github.com/DunirkDynamo/Mosaiq-Report
+theme:
+  name: material
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - API Reference: reference.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: google
+            show_root_heading: true
