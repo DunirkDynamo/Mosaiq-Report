@@ -38,13 +38,7 @@ jobs:
 
       - name: Build GUI executable
         run: |
-          pyinstaller `
-            --noconfirm `
-            --clean `
-            --windowed `
-            --onefile `
-            --name mosaiq-report-gui `
-            packaging\pyinstaller_gui.py
+          mosaiq-build --name mosaiq-report-gui --dist-dir dist
 
       - name: Upload executable artifact
         uses: actions/upload-artifact@v4

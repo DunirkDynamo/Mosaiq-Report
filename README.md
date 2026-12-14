@@ -45,6 +45,24 @@ In the GUI:
 - Use **Create Default Entries** to create a defaults JSON file.
 - Use **Update Default Entries** to save edits (with pre-edit archive backup).
 
+## Building the Executable
+
+The executable is built in three ways:
+
+1. **Git tag release build (GitHub Actions)**  
+   Triggered only by tags matching `v*.*.*` (for example `v1.2.3`).
+2. **Terminal build command (local)**  
+   Run:
+   ```bash
+   mosaiq-build --name mosaiq-report-gui --dist-dir dist
+   ```
+3. **Build launcher app (local)**  
+   Run:
+   ```bash
+   mosaiq-build-app
+   ```
+   Opening this app automatically starts one build and also provides a button to build again.
+
 ## Configuration
 
 Connection settings can be supplied through environment variables:

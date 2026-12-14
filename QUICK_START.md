@@ -69,3 +69,17 @@ Defaults JSON storage uses:
   ```
 
 - If you get connection errors, verify server/database values and authentication settings.
+
+## Optional: Build the Executable Locally
+
+From the same terminal:
+
+```powershell
+mosaiq-build --name mosaiq-report-gui --dist-dir dist
+```
+
+Or open the build launcher app (auto-builds on open):
+
+```powershell
+mosaiq-build-app
+```

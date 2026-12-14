@@ -28,6 +28,8 @@ dev = [
 [project.scripts]
 mosaiq-report = "mosaiq_reporting.cli:main"
 mosaiq-report-gui = "mosaiq_reporting.app:main"
+mosaiq-build = "mosaiq_reporting.build:main"
+mosaiq-build-app = "mosaiq_reporting.build_app:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
