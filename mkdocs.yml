@@ -7,6 +7,10 @@ theme:
 nav:
   - Home: index.md
   - Getting Started: getting-started.md
+  - Script Summaries:
+      - Overview: script-summaries/index.md
+      - Physics QA Report Export: script-summaries/physics-qa-report-export.md
+      - Date Diagnostics Export: script-summaries/date-diagnostics-export.md
   - API Reference: reference.md
 
 plugins:
