@@ -68,7 +68,8 @@ FIELD_LABELS = {
     "driver": "ODBC Driver",
     "server": "SQL Server",
     "database": "Database",
-    "cutoff_date": "Cutoff Date (YYYY-MM-DD)",
+    "start_date": "Start Date (YYYY-MM-DD)",
+    "end_date": "End Date (YYYY-MM-DD)",
     "output_dir": "Output Folder",
 }
 
@@ -76,7 +77,8 @@ FIELD_LABELS = {
 def _physics_runner(values: dict[str, str]) -> dict[str, Path]:
     """Runs the Physics QA report flow from form values."""
     params = PhysicsQAReportParameters(
-        cutoff_date=date.fromisoformat(values["cutoff_date"]),
+        start_date=date.fromisoformat(values["start_date"]),
+        end_date=date.fromisoformat(values["end_date"]),
     )
     config = MosaiqDatabaseConfig(
         driver=values["driver"],
@@ -209,7 +211,8 @@ class PhysicsQAReportApp(QMainWindow):
                 display_name="Tally Subsequent Treatment Types (8. Phys QA)",
                 field_defaults={
                     **base_defaults,
-                    "cutoff_date": "2026-07-01",
+                    "start_date": "2026-07-01",
+                    "end_date": date.today().isoformat(),
                 },
                 runner=_physics_runner,
             ),
@@ -350,6 +353,10 @@ class PhysicsQAReportApp(QMainWindow):
             )
         else:
             if definition.key == "physics_qa_report":
+                stored_values = dict(stored_values)
+                legacy_cutoff = stored_values.pop("cutoff_date", None)
+                if legacy_cutoff is not None:
+                    stored_values.setdefault("start_date", legacy_cutoff)
                 stored_values = {
                     key: value for key, value in stored_values.items()
                     if key not in {"question_id", "view_id"}

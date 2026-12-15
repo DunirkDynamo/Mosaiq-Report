@@ -21,9 +21,16 @@ def _parse_args() -> argparse.Namespace:
         description="Generate MOSAIQ Physics QA reports.",
     )
     parser.add_argument(
-        "--cutoff-date",
-        default="2026-07-01",
-        help="Inclusive date cutoff in YYYY-MM-DD format (default: 2026-07-01).",
+        "--start-date",
+        type=date.fromisoformat,
+        default=date(2026, 7, 1),
+        help="Inclusive start date in YYYY-MM-DD format (default: 2026-07-01).",
+    )
+    parser.add_argument(
+        "--end-date",
+        type=date.fromisoformat,
+        default=date.today(),
+        help="Inclusive end date in YYYY-MM-DD format (default: today).",
     )
     parser.add_argument(
         "--output-dir",
@@ -46,7 +53,10 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="Optional SQL Server database override.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.end_date < args.start_date:
+        parser.error("end date must be on or after start date")
+    return args
 
 
 def main() -> int:
@@ -57,9 +67,9 @@ def main() -> int:
     """
     args = _parse_args()
 
-    cutoff_date = date.fromisoformat(args.cutoff_date)
     params = PhysicsQAReportParameters(
-        cutoff_date=cutoff_date,
+        start_date=args.start_date,
+        end_date=args.end_date,
     )
 
     env_config = MosaiqDatabaseConfig.from_env()

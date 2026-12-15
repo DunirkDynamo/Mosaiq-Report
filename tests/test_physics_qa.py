@@ -3,7 +3,7 @@
 import csv
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch, sentinel
 
@@ -85,6 +85,54 @@ class OverallTallyTests(unittest.TestCase):
             PhysicsQAReportParameters(question_id=1)
         with self.assertRaises(TypeError):
             PhysicsQAReportParameters(physics_qa_view_id=1)
+
+    def test_all_queries_filter_inclusive_date_range(self) -> None:
+        for start, end, end_exclusive in (
+            (date(2026, 12, 31), date(2026, 12, 31), "2027-01-01"),
+            (date(2026, 7, 1), date(2026, 7, 31), "2026-08-01"),
+        ):
+            with self.subTest(start=start, end=end):
+                overall = pd.DataFrame(columns=["Answer_ID", "Answer_Text", "Count"])
+                monthly = pd.DataFrame(
+                    columns=["Year", "Month", "Answer_ID", "Answer_Text", "Count"]
+                )
+                with patch(
+                    "mosaiq_reporting.reports.physics_qa.pd.read_sql_query",
+                    side_effect=[overall, monthly, pd.DataFrame()],
+                ) as query:
+                    build_physics_qa_report(
+                        sentinel.connection,
+                        PhysicsQAReportParameters(start_date=start, end_date=end),
+                    )
+
+                self.assertEqual(query.call_count, 3)
+                for call in query.call_args_list:
+                    self.assertIn(f"r.Obs_DtTm >= '{start.isoformat()}'", call.args[0])
+                    self.assertIn(f"r.Obs_DtTm < '{end_exclusive}'", call.args[0])
+
+    def test_reversed_date_range_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "End date"):
+            PhysicsQAReportParameters(
+                start_date=date(2026, 8, 1), end_date=date(2026, 7, 31)
+            )
+
+    def test_maximum_end_date_does_not_overflow(self) -> None:
+        with patch(
+            "mosaiq_reporting.reports.physics_qa.pd.read_sql_query",
+            side_effect=[
+                pd.DataFrame(columns=["Answer_ID", "Answer_Text", "Count"]),
+                pd.DataFrame(columns=["Year", "Month", "Answer_ID", "Answer_Text", "Count"]),
+                pd.DataFrame(),
+            ],
+        ) as query:
+            build_physics_qa_report(
+                sentinel.connection,
+                PhysicsQAReportParameters(start_date=date.max, end_date=date.max),
+            )
+        self.assertEqual(query.call_count, 3)
+        for call in query.call_args_list:
+            self.assertIn("r.Obs_DtTm >= '9999-12-31'", call.args[0])
+            self.assertNotIn("r.Obs_DtTm <", call.args[0])
 
 
 if __name__ == "__main__":

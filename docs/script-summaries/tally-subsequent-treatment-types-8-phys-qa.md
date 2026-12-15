@@ -12,9 +12,13 @@ It:
 2. Queries answer data using the fixed question ID `60189` and view ID `53352`.
 3. Builds three report sections focused on treatment-type tallying:
    - overall answer tally, including a total and each type's percentage of that total
-   - monthly answer tally (since cutoff date)
-   - detailed answer records (since cutoff date)
+   - monthly answer tally
+   - detailed answer records
 4. Exports three timestamped CSV files.
+
+All three outputs include records from the start date through the end date,
+inclusive. The start date defaults to July 1, 2026, and the end date to today.
+Existing saved cutoff dates become the start date.
 
 Overall percentages are rounded to two decimal places. If there are no answers,
 the total is zero and its percentage is left blank.
@@ -29,5 +33,6 @@ patients with subsequent courses.
 - ODBC Driver
 - SQL Server
 - Database
-- Cutoff Date (YYYY-MM-DD)
+- Start Date (YYYY-MM-DD)
+- End Date (YYYY-MM-DD)
 - Output Folder

@@ -15,7 +15,7 @@ pip install ".[dev]"
 ## Run CLI
 
 ```bash
-mosaiq-report --cutoff-date 2026-07-01 --output-dir .
+mosaiq-report --start-date 2026-07-01 --end-date 2026-12-31 --output-dir .
 ```
 
 ## Run GUI

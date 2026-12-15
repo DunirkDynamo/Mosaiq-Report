@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date, datetime
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Final
 
@@ -19,10 +19,17 @@ class PhysicsQAReportParameters:
     """Defines report scope for Physics QA reporting queries.
 
     Attributes:
-        cutoff_date: Inclusive date cutoff for time-scoped report sections.
+        start_date: Inclusive first date for the report.
+        end_date: Inclusive last date for the report.
     """
 
-    cutoff_date: date = date(2026, 7, 1)
+    start_date: date = date(2026, 7, 1)
+    end_date: date = field(default_factory=date.today)
+
+    def __post_init__(self) -> None:
+        """Rejects date ranges with an end before the start."""
+        if self.end_date < self.start_date:
+            raise ValueError("End date must be on or after start date.")
 
 
 def build_physics_qa_report(
@@ -38,6 +45,11 @@ def build_physics_qa_report(
     Returns:
         Dict containing report dataframes keyed by logical section name.
     """
+    date_filter = f"AND r.Obs_DtTm >= '{params.start_date.isoformat()}'"
+    if params.end_date < date.max:
+        end_exclusive = params.end_date + timedelta(days=1)
+        date_filter += f"\n          AND r.Obs_DtTm < '{end_exclusive.isoformat()}'"
+
     overall = pd.read_sql_query(
         f"""
         SELECT
@@ -51,6 +63,7 @@ def build_physics_qa_report(
             ON o.Obs_Choice = d.OBD_ID
         WHERE o.OBD_ID = {QUESTION_ID}
           AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
+          {date_filter}
         GROUP BY
             d.OBD_ID,
             d.Label
@@ -87,7 +100,7 @@ def build_physics_qa_report(
             ON o.Obs_Choice = d.OBD_ID
         WHERE o.OBD_ID = {QUESTION_ID}
           AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
-          AND r.Obs_DtTm >= '{params.cutoff_date.isoformat()}'
+          {date_filter}
         GROUP BY
             YEAR(r.Obs_DtTm),
             MONTH(r.Obs_DtTm),
@@ -133,7 +146,7 @@ def build_physics_qa_report(
             ON o.Obs_Choice = d.OBD_ID
         WHERE o.OBD_ID = {QUESTION_ID}
           AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
-          AND r.Obs_DtTm >= '{params.cutoff_date.isoformat()}'
+          {date_filter}
         ORDER BY
             r.Obs_DtTm,
             o.OBX_ID;
