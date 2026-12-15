@@ -233,7 +233,7 @@ class PhysicsQAReportApp(QMainWindow):
         return [
             ScriptDefinition(
                 key="physics_qa_report",
-                display_name="Physics QA Report Export",
+                display_name="Tally Subsequent Treatment Types (8. Phys QA)",
                 field_defaults={
                     **base_defaults,
                     "cutoff_date": "2026-07-01",

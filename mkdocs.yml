@@ -9,7 +9,7 @@ nav:
   - Getting Started: getting-started.md
   - Script Summaries:
       - Overview: script-summaries/index.md
-      - Physics QA Report Export: script-summaries/physics-qa-report-export.md
+      - Tally Subsequent Treatment Types (8. Phys QA): script-summaries/tally-subsequent-treatment-types-8-phys-qa.md
       - Date Diagnostics Export: script-summaries/date-diagnostics-export.md
   - API Reference: reference.md
 
