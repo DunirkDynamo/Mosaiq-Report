@@ -33,11 +33,6 @@ from PySide6.QtWidgets import (
 
 from mosaiq_reporting.config import MosaiqDatabaseConfig
 from mosaiq_reporting.connection import MosaiqConnection
-from mosaiq_reporting.reports.date_diagnostics import (
-    DateDiagnosticsParameters,
-    build_date_diagnostics,
-    export_date_diagnostics,
-)
 from mosaiq_reporting.reports.physics_qa import (
     PhysicsQAReportParameters,
     build_physics_qa_report,
@@ -76,7 +71,6 @@ FIELD_LABELS = {
     "cutoff_date": "Cutoff Date (YYYY-MM-DD)",
     "question_id": "Question ID",
     "view_id": "View ID",
-    "sample_size": "Sample Size",
     "output_dir": "Output Folder",
 }
 
@@ -96,23 +90,6 @@ def _physics_runner(values: dict[str, str]) -> dict[str, Path]:
     with MosaiqConnection(config) as connection:
         report_data = build_physics_qa_report(connection, params)
         return export_physics_qa_report(report_data, Path(values["output_dir"]))
-
-
-def _date_diagnostics_runner(values: dict[str, str]) -> dict[str, Path]:
-    """Runs the date diagnostics script flow from form values."""
-    params = DateDiagnosticsParameters(
-        question_id=int(values["question_id"]),
-        view_id=int(values["view_id"]),
-        sample_size=int(values["sample_size"]),
-    )
-    config = MosaiqDatabaseConfig(
-        driver=values["driver"],
-        server=values["server"],
-        database=values["database"],
-    )
-    with MosaiqConnection(config) as connection:
-        diagnostics_data = build_date_diagnostics(connection, params)
-        return export_date_diagnostics(diagnostics_data, Path(values["output_dir"]))
 
 
 class PhysicsQAReportApp(QMainWindow):
@@ -241,17 +218,6 @@ class PhysicsQAReportApp(QMainWindow):
                     "view_id": "53352",
                 },
                 runner=_physics_runner,
-            ),
-            ScriptDefinition(
-                key="date_diagnostics",
-                display_name="Date Diagnostics Export",
-                field_defaults={
-                    **base_defaults,
-                    "question_id": "60189",
-                    "view_id": "53352",
-                    "sample_size": "50",
-                },
-                runner=_date_diagnostics_runner,
             ),
         ]
 
@@ -466,6 +432,9 @@ class PhysicsQAReportApp(QMainWindow):
             f"""
             QMainWindow {{
                 background-color: {colors["window_bg"]};
+            }}
+            QMessageBox, QInputDialog {{
+                background-color: {colors["panel_bg"]};
             }}
             QFrame#heroCard, QFrame#formCard, QFrame#actionCard {{
                 background-color: {colors["panel_bg"]};

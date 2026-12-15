@@ -60,6 +60,17 @@ def build_physics_qa_report(
         """,
         connection,
     )
+    total = overall["Count"].sum()
+    overall["Answer_ID"] = overall["Answer_ID"].astype("Int64")
+    overall["Percentage"] = (
+        (overall["Count"] * 100 / total).round(2) if total else float("nan")
+    )
+    overall.loc[len(overall)] = {
+        "Answer_ID": None,
+        "Answer_Text": "Total",
+        "Count": total,
+        "Percentage": 100.0 if total else float("nan"),
+    }
 
     monthly = pd.read_sql_query(
         f"""
@@ -106,19 +117,6 @@ def build_physics_qa_report(
             ]
         ]
 
-    forms = pd.read_sql_query(
-        f"""
-        SELECT
-            COUNT(DISTINCT r.OBR_ID) AS FormsSinceCutoff,
-            MIN(r.Obs_DtTm) AS EarliestObsDate,
-            MAX(r.Obs_DtTm) AS LatestObsDate
-        FROM dbo.ObsReq r
-        WHERE r.View_OBD_ID = {params.physics_qa_view_id}
-          AND r.Obs_DtTm >= '{params.cutoff_date.isoformat()}';
-        """,
-        connection,
-    )
-
     details = pd.read_sql_query(
         f"""
         SELECT
@@ -146,7 +144,6 @@ def build_physics_qa_report(
     return {
         "overall": overall,
         "monthly": monthly,
-        "forms": forms,
         "details": details,
     }
 
@@ -156,7 +153,7 @@ def export_physics_qa_report(
     output_dir: Path,
     timestamp: datetime | None = None,
 ) -> dict[str, Path]:
-    """Exports report datasets to CSVs and one Excel workbook.
+    """Exports report datasets to CSV files.
 
     Args:
         report_data: Dataframes produced by build_physics_qa_report.
@@ -173,36 +170,11 @@ def export_physics_qa_report(
     exports = {
         "overall_csv": output_dir / f"Physics_QA_Overall_Tally_{stamp}.csv",
         "monthly_csv": output_dir / f"Physics_QA_Monthly_Tally_{stamp}.csv",
-        "forms_csv": output_dir / f"Physics_QA_Form_Usage_{stamp}.csv",
         "details_csv": output_dir / f"Physics_QA_Detailed_Records_{stamp}.csv",
-        "excel": output_dir / f"Physics_QA_Report_{stamp}.xlsx",
     }
 
     report_data["overall"].to_csv(exports["overall_csv"], index=False)
     report_data["monthly"].to_csv(exports["monthly_csv"], index=False)
-    report_data["forms"].to_csv(exports["forms_csv"], index=False)
     report_data["details"].to_csv(exports["details_csv"], index=False)
-
-    with pd.ExcelWriter(exports["excel"], engine="openpyxl") as writer:
-        report_data["overall"].to_excel(
-            writer,
-            sheet_name="Overall Tally",
-            index=False,
-        )
-        report_data["monthly"].to_excel(
-            writer,
-            sheet_name="Monthly Tally",
-            index=False,
-        )
-        report_data["forms"].to_excel(
-            writer,
-            sheet_name="Form Usage",
-            index=False,
-        )
-        report_data["details"].to_excel(
-            writer,
-            sheet_name="Detailed Records",
-            index=False,
-        )
 
     return exports

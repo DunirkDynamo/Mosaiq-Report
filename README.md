@@ -1,7 +1,7 @@
 # MOSAIQ Reporting
 
 MOSAIQ Reporting is a Python package and desktop launcher for running MOSAIQ
-reporting/diagnostic scripts from SQL Server data.
+reporting scripts from SQL Server data.
 
 ## Features
 

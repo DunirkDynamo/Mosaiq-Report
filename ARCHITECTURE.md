@@ -20,11 +20,9 @@ Mosaiq-Report/
     ├── pyinstaller_entry.py
     ├── reports/
     │   ├── __init__.py
-    │   ├── date_diagnostics.py
     │   └── physics_qa.py
     └── scripts/
         ├── __init__.py
-        ├── get_dates_Obs_60189.py
         └── phys_qa_reports.py
 ```
 
@@ -38,7 +36,6 @@ Mosaiq-Report/
 - `build.py`: shared PyInstaller build logic and terminal build command entrypoint.
 - `build_app.py`: PySide6 build launcher app that can auto-build on open.
 - `pyinstaller_entry.py`: executable entry shim used by PyInstaller.
-- `reports/date_diagnostics.py`: SQL query + export logic for date diagnostics output.
 - JSON spec storage: `%APPDATA%/mosaiq-reporting/json-spec-storage/`
   - `active/`: current per-script defaults (`<script>.json`)
   - `archive/`: pre-edit backups (`<script>_<suffix>.json`)
@@ -57,4 +54,3 @@ Mosaiq-Report/
 ## Legacy Scripts
 
 - `scripts/phys_qa_reports.py`: compatibility wrapper that delegates to the CLI.
-- `scripts/get_dates_Obs_60189.py`: retained exploratory diagnostic script.
