@@ -69,8 +69,6 @@ FIELD_LABELS = {
     "server": "SQL Server",
     "database": "Database",
     "cutoff_date": "Cutoff Date (YYYY-MM-DD)",
-    "question_id": "Question ID",
-    "view_id": "View ID",
     "output_dir": "Output Folder",
 }
 
@@ -79,8 +77,6 @@ def _physics_runner(values: dict[str, str]) -> dict[str, Path]:
     """Runs the Physics QA report flow from form values."""
     params = PhysicsQAReportParameters(
         cutoff_date=date.fromisoformat(values["cutoff_date"]),
-        question_id=int(values["question_id"]),
-        physics_qa_view_id=int(values["view_id"]),
     )
     config = MosaiqDatabaseConfig(
         driver=values["driver"],
@@ -214,8 +210,6 @@ class PhysicsQAReportApp(QMainWindow):
                 field_defaults={
                     **base_defaults,
                     "cutoff_date": "2026-07-01",
-                    "question_id": "60189",
-                    "view_id": "53352",
                 },
                 runner=_physics_runner,
             ),
@@ -355,6 +349,11 @@ class PhysicsQAReportApp(QMainWindow):
                 f"No defaults file yet ({defaults_file.name})"
             )
         else:
+            if definition.key == "physics_qa_report":
+                stored_values = {
+                    key: value for key, value in stored_values.items()
+                    if key not in {"question_id", "view_id"}
+                }
             active_values = {
                 **definition.field_defaults,
                 **stored_values,

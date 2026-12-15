@@ -5,9 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
+from typing import Final
 
 import pandas as pd
 import pyodbc
+
+QUESTION_ID: Final = 60189
+PHYSICS_QA_VIEW_ID: Final = 53352
 
 
 @dataclass(frozen=True)
@@ -16,13 +20,9 @@ class PhysicsQAReportParameters:
 
     Attributes:
         cutoff_date: Inclusive date cutoff for time-scoped report sections.
-        question_id: Observe question OBD_ID to aggregate.
-        physics_qa_view_id: MOSAIQ view OBD_ID for the Physics QA form.
     """
 
     cutoff_date: date = date(2026, 7, 1)
-    question_id: int = 60189
-    physics_qa_view_id: int = 53352
 
 
 def build_physics_qa_report(
@@ -49,8 +49,8 @@ def build_physics_qa_report(
             ON o.OBR_SET_ID = r.OBR_ID
         INNER JOIN dbo.ObsDef d
             ON o.Obs_Choice = d.OBD_ID
-        WHERE o.OBD_ID = {params.question_id}
-          AND r.View_OBD_ID = {params.physics_qa_view_id}
+        WHERE o.OBD_ID = {QUESTION_ID}
+          AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
         GROUP BY
             d.OBD_ID,
             d.Label
@@ -85,8 +85,8 @@ def build_physics_qa_report(
             ON o.OBR_SET_ID = r.OBR_ID
         INNER JOIN dbo.ObsDef d
             ON o.Obs_Choice = d.OBD_ID
-        WHERE o.OBD_ID = {params.question_id}
-          AND r.View_OBD_ID = {params.physics_qa_view_id}
+        WHERE o.OBD_ID = {QUESTION_ID}
+          AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
           AND r.Obs_DtTm >= '{params.cutoff_date.isoformat()}'
         GROUP BY
             YEAR(r.Obs_DtTm),
@@ -131,8 +131,8 @@ def build_physics_qa_report(
             ON o.OBR_SET_ID = r.OBR_ID
         INNER JOIN dbo.ObsDef d
             ON o.Obs_Choice = d.OBD_ID
-        WHERE o.OBD_ID = {params.question_id}
-          AND r.View_OBD_ID = {params.physics_qa_view_id}
+        WHERE o.OBD_ID = {QUESTION_ID}
+          AND r.View_OBD_ID = {PHYSICS_QA_VIEW_ID}
           AND r.Obs_DtTm >= '{params.cutoff_date.isoformat()}'
         ORDER BY
             r.Obs_DtTm,

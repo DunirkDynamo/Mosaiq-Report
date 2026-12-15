@@ -67,6 +67,25 @@ class OverallTallyTests(unittest.TestCase):
             [{"Answer_ID": "", "Answer_Text": "Total", "Count": "0", "Percentage": ""}],
         )
 
+    def test_queries_always_use_fixed_question_and_view(self) -> None:
+        overall = pd.DataFrame(columns=["Answer_ID", "Answer_Text", "Count"])
+        monthly = pd.DataFrame(columns=["Year", "Month", "Answer_ID", "Answer_Text", "Count"])
+        details = pd.DataFrame(columns=["OBX_ID"])
+        with patch(
+            "mosaiq_reporting.reports.physics_qa.pd.read_sql_query",
+            side_effect=[overall, monthly, details],
+        ) as query:
+            build_physics_qa_report(sentinel.connection, PhysicsQAReportParameters())
+
+        self.assertEqual(query.call_count, 3)
+        for call in query.call_args_list:
+            self.assertIn("o.OBD_ID = 60189", call.args[0])
+            self.assertIn("r.View_OBD_ID = 53352", call.args[0])
+        with self.assertRaises(TypeError):
+            PhysicsQAReportParameters(question_id=1)
+        with self.assertRaises(TypeError):
+            PhysicsQAReportParameters(physics_qa_view_id=1)
+
 
 if __name__ == "__main__":
     unittest.main()

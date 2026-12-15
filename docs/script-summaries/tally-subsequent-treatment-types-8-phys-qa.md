@@ -9,7 +9,7 @@ courses**.
 It:
 
 1. Connects to the configured MOSAIQ database.
-2. Queries answer data using the selected `question_id` and `view_id`.
+2. Queries answer data using the fixed question ID `60189` and view ID `53352`.
 3. Builds three report sections focused on treatment-type tallying:
    - overall answer tally, including a total and each type's percentage of that total
    - monthly answer tally (since cutoff date)
@@ -30,6 +30,4 @@ patients with subsequent courses.
 - SQL Server
 - Database
 - Cutoff Date (YYYY-MM-DD)
-- Question ID
-- View ID
 - Output Folder

@@ -26,18 +26,6 @@ def _parse_args() -> argparse.Namespace:
         help="Inclusive date cutoff in YYYY-MM-DD format (default: 2026-07-01).",
     )
     parser.add_argument(
-        "--question-id",
-        type=int,
-        default=60189,
-        help="MOSAIQ Observe question OBD_ID (default: 60189).",
-    )
-    parser.add_argument(
-        "--view-id",
-        type=int,
-        default=53352,
-        help="MOSAIQ Physics QA view OBD_ID (default: 53352).",
-    )
-    parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path.cwd(),
@@ -72,8 +60,6 @@ def main() -> int:
     cutoff_date = date.fromisoformat(args.cutoff_date)
     params = PhysicsQAReportParameters(
         cutoff_date=cutoff_date,
-        question_id=args.question_id,
-        physics_qa_view_id=args.view_id,
     )
 
     env_config = MosaiqDatabaseConfig.from_env()
